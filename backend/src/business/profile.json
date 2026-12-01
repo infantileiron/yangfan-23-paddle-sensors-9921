@@ -1,0 +1,58 @@
+{
+  "title": "栎湾桨造·独木舟划桨挠度台架换线",
+  "subtitle": "用整批重采样和独立试制批的误差证据，制定划桨质检台的通道采集清单。",
+  "team": "栎湾桨造装配与质检组 · 11 人，负责三款独木舟划桨的新桨定挠度试验",
+  "workflow": "班组每次试制改用相同的 160 N 载荷压桨，逐支扫描六个候选通道，另用基准激光测量记录加载端挠度。换线前由台架员手工比较试制批数据，确定下一班的采集路线。",
+  "pain_points": [
+    "同一试制批内多支桨共享胶合、压模和含水条件，逐支随机拆分会高估泛化。",
+    "不同通道采集耗时不等，只挑相关系数最高的通道无法落实班组节拍。",
+    "精简通道可能对全体均值影响很小，却集中拖低某个试制批的挠度预测。"
+  ],
+  "upstream": "读取 RIG-04 固定载荷试验的批号、六个候选通道和激光基准挠度。",
+  "downstream": "向台架维护班交接保留通道、可停采通道、误差门禁和完整签发状态。",
+  "labels": {"datasets":"挠度测次批","runs":"通道精简复核","results":"采集通道决策","handoff":"台架换线单","input":"定载试验 CSV","action":"计算通道方案"},
+  "algorithm": "按试制批 Bootstrap 的 Lasso 稳定性选择与 Ridge 盲测",
+  "method": "进行 80 轮有放回的建模批号抽样，整批拼接后标准化通道和目标，固定 L1 惩罚 0.14 拟合。以非零系数出现频次为稳定度，从频率至少 75% 的通道中枚举预算内组合，优先最大化稳定度之和，再比较绝对系数之和、采集耗时和端口号。分别用全通道和候选通道在建模组拟合标准化 Ridge，于独立整批盲测比较总体和单批 MAE。候选总体 MAE 上限 0.40 mm、最差单批上限 0.55 mm，较全通道的误差增量上限分别为 0.20 mm 和 0.35 mm，任一越线则维持全采。固定随机种子 230429，输入行按测次号排序。通道预算只能选择整数秒，输入不足、批号泄漏或无稳定通道时拒绝出单。",
+  "seed_name": "栎湾_RIG04_160N_换线评估_2026-11-29.csv",
+  "scenario": [
+    "08:10 台架员导出栎湾_RIG04_160N_换线评估_2026-11-29.csv。",
+    "08:25 核对 LW-01 至 LW-12 为建模批，共 120 条，LW-13 至 LW-16 为盲测批，共 40 条。",
+    "08:40 以每支 20 秒采集预算提交通道精简计算。",
+    "08:45 检查 A1 与 A2 的稳定率和 4 个盲测批的误差增量。",
+    "09:05 台架员向复核员交接 A1、A2 保留和其余端口停采意见。",
+    "09:20 复核员逐一勾选 A1 至 A6 并签发，下一班按完整换线单更新采集表。"
+  ],
+  "columns": [
+    {"key":"sample_id","label":"测次编号","type":"text"},
+    {"key":"lot","label":"试制批号","type":"text"},
+    {"key":"split","label":"数据分组","type":"text","choices":["建模","盲测"]},
+    {"key":"root_strain","label":"桨柄根部应变（με）","type":"number","min":0,"max":4000},
+    {"key":"neck_travel","label":"过渡颈位移（mm）","type":"number","min":0,"max":10},
+    {"key":"tip_accel","label":"桨尖振动峰值（g）","type":"number","min":0,"max":25},
+    {"key":"clamp_pressure","label":"夹具气压（kPa）","type":"number","min":0,"max":400},
+    {"key":"shop_temp","label":"试验间温度（°C）","type":"number","min":5,"max":45},
+    {"key":"return_current","label":"回程电流（A）","type":"number","min":0,"max":15},
+    {"key":"laser_flex","label":"激光基准挠度（mm）","type":"number","min":0,"max":40}
+  ],
+  "parameter": {"key":"scan_budget","label":"候选通道采集预算（秒／支）","default":20,"min":5,"max":46,"step":1,"description":"按端口计时，保留的候选通道耗时之和须落在预算内。"},
+  "result_columns": [
+    {"key":"sample_id","label":"采集端口"},
+    {"key":"channel","label":"通道"},
+    {"key":"scan_seconds","label":"采集时长（秒／支）"},
+    {"key":"stability","label":"非零系数频率"},
+    {"key":"candidate","label":"预算内候选"},
+    {"key":"decision","label":"换线建议"}
+  ],
+  "chart": {"key":"stability","label":"重采样纳入频率"},
+  "verification": {
+    "path":"/api/domain/rig-refit/{run_id}",
+    "assertions":[
+      {"sample_id":"A1","key":"decision","value":"保留采集"},
+      {"sample_id":"A1","key":"stability","min":0.99},
+      {"sample_id":"A2","key":"decision","value":"保留采集"},
+      {"sample_id":"A2","key":"scan_seconds","value":10},
+      {"sample_id":"A3","key":"decision","value":"停采待复核"},
+      {"sample_id":"A3","key":"stability","max":0.2}
+    ]
+  }
+}
