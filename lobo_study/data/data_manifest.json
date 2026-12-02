@@ -1,0 +1,44 @@
+{
+  "csv_name": "栎湾_RIG04_160N_换线评估_2026-11-29.csv",
+  "csv_sha256": "d07f04b7a1b11384671a18d3bb3e40c1665a1e8a147c498aef19441ed6fabf7e",
+  "app_row_digest_sha256": "9541fae7300efe0d5a63e69efe39fb53d7a9b0ff94cb53a3d5dad79157aac0ed",
+  "generator": "backend/src/business/demo.py:demo_rows",
+  "generator_seed": 231129,
+  "csv_columns": [
+    "sample_id",
+    "lot",
+    "split",
+    "root_strain",
+    "neck_travel",
+    "tip_accel",
+    "clamp_pressure",
+    "shop_temp",
+    "return_current",
+    "laser_flex"
+  ],
+  "total_rows": 160,
+  "modeling_rows": 120,
+  "blind_rows": 40,
+  "modeling_lots": [
+    "LW-01",
+    "LW-02",
+    "LW-03",
+    "LW-04",
+    "LW-05",
+    "LW-06",
+    "LW-07",
+    "LW-08",
+    "LW-09",
+    "LW-10",
+    "LW-11",
+    "LW-12"
+  ],
+  "blind_lots": [
+    "LW-13",
+    "LW-14",
+    "LW-15",
+    "LW-16"
+  ],
+  "blind_handling": "本研究仅登记不使用；LW-13..LW-16 留给换线验收流程",
+  "recorded_at_utc": "2026-12-02T02:06:25.133278Z"
+}
